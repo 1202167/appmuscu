@@ -20,6 +20,8 @@ export const ui = {
   period: 30,
   metric: 'max' as 'max' | 'volume',
   exname: '',
+  /** Exercise shown when the live session was last left. */
+  liveIx: 0,
   /** Mode to return to when leaving the exercise list. */
   origin: '' as Mode,
   notice: '',

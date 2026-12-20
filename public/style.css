@@ -224,13 +224,89 @@ button:disabled {
   font-size: 22px;
 }
 
-.card.resume {
+/* "Retourner à la séance": shown above the tabs whenever a session is running elsewhere. */
+.session-bar {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 8px;
+  padding: 8px 14px 10px;
+  border-radius: 14px;
+  overflow: hidden;
   background: rgba(10, 132, 255, 0.16);
   box-shadow: inset 0 0 0 1.5px #0a84ff;
+  text-align: left;
 }
 
-.card.resume small {
+.sb-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sb-main small {
   color: #64b0ff;
+  font-weight: 600;
+}
+
+.sb-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-rest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.sb-timer {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #0a84ff;
+}
+
+.session-bar.idle .sb-rest {
+  display: none;
+}
+
+.sb-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+}
+
+.sb-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #0a84ff;
+  transition: width 0.25s linear;
+}
+
+.session-bar.over {
+  background: rgba(48, 209, 88, 0.18);
+  box-shadow: inset 0 0 0 1.5px #30d158;
+}
+
+.session-bar.over .sb-timer,
+.session-bar.over .sb-rest small {
+  color: #30d158;
+}
+
+.session-bar.over .sb-track i {
+  background: #30d158;
 }
 
 /* Shown instead of an empty list: what to do next. */
@@ -644,12 +720,13 @@ dialog form {
   #app {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: 16px;
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   header,
-  main {
+  main,
+  .session-bar {
     grid-column: 2;
     width: 100%;
     max-width: 1200px;
@@ -661,9 +738,12 @@ dialog form {
   main {
     grid-row: 2;
   }
+  .session-bar {
+    grid-row: 3;
+  }
   nav {
     grid-column: 1;
-    grid-row: 1 / 3;
+    grid-row: 1 / -1;
     flex-direction: column;
     justify-content: flex-start;
     gap: 4px;

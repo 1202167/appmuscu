@@ -2,7 +2,7 @@ import { B, FILL, fit, group, pager } from './html.js'
 import { cap, chartBars, chartSize, isSplit, measure } from './layout.js'
 import { ui } from './state.js'
 import { cur, D } from './store.js'
-import type { Draft, Exercise, Session, WorkSet } from './types.js'
+import type { ActiveSession, Draft, Exercise, Session, WorkSet } from './types.js'
 import { $, clamp, clock, esc, fmt, key } from './util.js'
 
 const TABS = ['Séances', 'Programmes', 'Historique', 'Stats']
@@ -31,20 +31,53 @@ export function render(): void {
   tick()
 }
 
+/** Rest timer of the live session: state, time left and progress bar width. */
+function restState(a: ActiveSession): { state: 'idle' | 'running' | 'over'; time: string; width: string } {
+  const left = a.deadline - Date.now()
+  const state = !a.deadline ? 'idle' : left > 0 ? 'running' : 'over'
+  const width = state === 'running' ? `${Math.min(100, (left / (a.restMs || left)) * 100)}%` : state === 'over' ? '100%' : '0%'
+  return { state, time: clock(Math.ceil(Math.max(0, left) / 1000)), width }
+}
+
+/** Updates the session clocks: elapsed time and the rest timer, in the workout and in the session bar. */
 export function tick(): void {
   const a = D.active
   if (!a) return
   const now = Date.now()
   const elapsed = document.getElementById('elapsed')
   if (elapsed) elapsed.textContent = clock(Math.floor((now - a.started) / 1000))
+  const { state, time, width } = restState(a)
   const panel = document.getElementById('rest')
-  if (!panel) return
-  const left = a.deadline - now
-  const state = !a.deadline ? 'idle' : left > 0 ? 'running' : 'over'
-  panel.className = `panel rest ${state}`
-  $('#timer').textContent = clock(Math.ceil(Math.max(0, left) / 1000))
-  $('#restLabel').textContent = state === 'over' ? 'Repos terminé · série suivante' : state === 'running' ? 'Repos' : 'Repos'
-  $('#restBar').style.width = state === 'running' ? `${Math.min(100, (left / (a.restMs || left)) * 100)}%` : state === 'over' ? '100%' : '0%'
+  if (panel) {
+    panel.className = `panel rest ${state}`
+    $('#timer').textContent = time
+    $('#restLabel').textContent = state === 'over' ? 'Repos terminé · série suivante' : 'Repos'
+    $('#restBar').style.width = width
+  }
+  const bar = document.getElementById('sessionBar')
+  if (bar) {
+    bar.className = `session-bar ${state}`
+    $('#sbTimer').textContent = time
+    $('#sbLabel').textContent = state === 'over' ? 'Repos terminé' : 'Repos'
+    $('#sbProgress').style.width = width
+  }
+}
+
+function restPanel(a: ActiveSession): string {
+  const r = restState(a)
+  return `<div class="panel rest ${r.state}" id="rest"><div class="row"><div class="rest-text"><small id="restLabel">${r.state === 'over' ? 'Repos terminé · série suivante' : 'Repos'}</small><div class="timer" id="timer">${r.time}</div></div>${B('extend', '+30 s', '', '')}${B('skip', 'Passer', '', '')}</div><div class="bar"><i id="restBar" style="width:${r.width}"></i></div></div>`
+}
+
+/** Whether the live workout is on screen (else the session bar shows it). */
+const inWorkout = () => ui.mode === 'work' || (ui.mode === 'list' && ui.origin === 'work')
+
+/** Shortcut back to the live session, with its rest timer, on every other screen. */
+function sessionBar(): string {
+  const a = D.active
+  if (!a || inWorkout()) return ''
+  // Drawn in its current state so the bar does not animate from zero on every render; tick() keeps it live.
+  const r = restState(a)
+  return `<button class="session-bar ${r.state}" id="sessionBar" data-a="resume"><span class="sb-main"><small>Retourner à la séance</small><span class="sb-name">${esc(a.name)} · <span id="elapsed"></span></span></span><span class="sb-rest"><small id="sbLabel">${r.state === 'over' ? 'Repos terminé' : 'Repos'}</small><span class="sb-timer" id="sbTimer">${r.time}</span></span><span class="chev">›</span><i class="sb-track"><i id="sbProgress" style="width:${r.width}"></i></i></button>`
 }
 
 function draw(): void {
@@ -54,7 +87,7 @@ function draw(): void {
     ? `<main class="split"><section class="col">${v.body[0]}</section><section class="col">${v.body[1]}${notice}</section></main>`
     : `<main>${v.body}${notice}</main>`
   const nav = TABS.map((n, i) => B('tab', `<svg viewBox="0 0 24 24">${ICONS[i]}</svg>${n}`, i, ui.tab === i ? 'active' : '')).join('')
-  $('#app').innerHTML = `<header><div>${v.left ?? ''}</div><strong>${v.title}</strong><div>${v.right ?? ''}</div></header>${main}<nav>${nav}</nav>`
+  $('#app').innerHTML = `<header><div>${v.left ?? ''}</div><strong>${v.title}</strong><div>${v.right ?? ''}</div></header>${main}${sessionBar()}<nav>${nav}</nav>`
 }
 
 function view(split: boolean): View {
@@ -91,7 +124,7 @@ function workoutView(x: Draft, split: boolean): View {
   const exercise = e ? exerciseBlock(x, e, live, split) : ''
   const addEx = B('addEx', '+ Ajouter un exercice', '', live ? '' : 'primary')
   const footer = live
-    ? `<div class="panel rest" id="rest"><div class="row"><div class="rest-text"><small id="restLabel">Repos</small><div class="timer" id="timer">0:00</div></div>${B('extend', '+30 s', '', '')}${B('skip', 'Passer', '', '')}</div><div class="bar"><i id="restBar"></i></div></div>`
+    ? restPanel(D.active!)
     : ui.mode === 'edit'
       ? `<div class="row">${B('duplicate', 'Dupliquer')}${B('deletePlan', 'Supprimer', '', 'red')}</div>`
       : ''
@@ -203,17 +236,13 @@ function planCards(start: boolean, emptyState: string): string {
 
 /** Tab 0: start or resume a workout. */
 function sessionsView(split: boolean): View {
-  const a = D.active
-  const resume = a
-    ? `<button class="card resume" data-a="resume"><span class="card-main"><small>Séance en cours · <span id="elapsed"></span></small><span class="card-title">${esc(a.name)}</span></span><span class="chev">›</span></button>`
-    : ''
   const list = planCards(
     true,
     empty('Aucun programme', 'Créez ou importez un programme pour lancer vos séances en un geste.', B('tab', 'Aller aux programmes', 1, 'primary')),
   )
   const free = B('free', 'Séance libre', '', D.plans.length ? '' : 'primary')
   const head = { title: TABS[0], right: `<button data-a="settings" class="blue icon" aria-label="Réglages">${GEAR}</button>` }
-  return { ...head, body: split ? [list, resume + free] : resume + list + free }
+  return { ...head, body: split ? [list, free] : list + free }
 }
 
 /** Tab 1: create, edit and import programmes. */

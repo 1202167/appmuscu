@@ -100,6 +100,8 @@ function onClick(ev: MouseEvent): void {
   const a = t.dataset.a, v = t.dataset.v ?? '', i = +v
   const x = cur(), e = x?.ex[ui.ix]
   ui.notice = ''
+  // Remember where the live session was, for "Retourner à la séance".
+  if (ui.mode === 'work') ui.liveIx = ui.ix
   switch (a) {
     // Navigation
     case 'tab':
@@ -175,7 +177,10 @@ function onClick(ev: MouseEvent): void {
       start(newPlan('Séance libre'))
       break
     case 'resume':
-      if (D.active) start(D.active)
+      if (D.active) {
+        start(D.active)
+        showExercise(Math.max(0, Math.min(ui.liveIx, D.active.ex.length - 1)))
+      }
       break
     case 'check': {
       const s = e?.sets[i]
