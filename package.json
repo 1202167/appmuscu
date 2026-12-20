@@ -1,0 +1,14 @@
+{
+  "name": "appmuscu",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p src/app && tsc -p src/sw && node scripts/copy-static.mjs",
+    "watch": "npm run build && tsc -p src/app --watch",
+    "typecheck": "tsc -p src/app --noEmit && tsc -p src/sw --noEmit",
+    "serve": "python3 -m http.server 8000 -d dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

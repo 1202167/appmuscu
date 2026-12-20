@@ -1,0 +1,695 @@
+* {
+  box-sizing: border-box;
+}
+
+/* The page never scrolls or zooms: lists are paged to fit the screen (see src/app/layout.ts). */
+html,
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font: 15px -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+header,
+.row,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Back button | centered title | action. The title shrinks (with an ellipsis) before the buttons do. */
+header {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  min-height: 52px;
+}
+
+header > strong {
+  min-width: 0;
+  font-size: 17px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header > div {
+  display: flex;
+  gap: 4px;
+}
+
+header > div:last-child {
+  justify-content: flex-end;
+}
+
+header button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+header,
+nav {
+  flex-shrink: 0;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Two columns on wide screens. */
+main.split {
+  flex-direction: row;
+  gap: 16px;
+}
+
+.col {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Paged list: takes the free height, its page size is measured from it. */
+.fit {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fill {
+  flex: 1;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: #2c2c2e;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px;
+  min-width: 0;
+}
+
+/* 16px avoids the automatic zoom on focus in iOS Safari. */
+input,
+select,
+textarea {
+  width: 100%;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  min-height: 44px;
+}
+
+button.icon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+
+svg.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button:disabled {
+  opacity: 0.3;
+}
+
+.blue {
+  color: #0a84ff;
+  background: none;
+}
+
+.primary {
+  background: #0a84ff;
+  font-weight: 600;
+}
+
+/* Tappable list rows. */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #1c1c1e;
+  text-align: left;
+}
+
+.card:active {
+  background: #2c2c2e;
+}
+
+.card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.card-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  color: #636366;
+  font-size: 22px;
+}
+
+.card.resume {
+  background: rgba(10, 132, 255, 0.16);
+  box-shadow: inset 0 0 0 1.5px #0a84ff;
+}
+
+.card.resume small {
+  color: #64b0ff;
+}
+
+/* Shown instead of an empty list: what to do next. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border-radius: 14px;
+  background: #1c1c1e;
+  text-align: center;
+}
+
+.empty small {
+  font-size: 14px;
+  max-width: 32ch;
+}
+
+.empty button {
+  margin-top: 6px;
+  padding-inline: 18px;
+}
+
+.ex-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ex-head > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ex-head strong {
+  font-size: 19px;
+}
+
+.red {
+  color: #ff453a;
+  background: none;
+}
+
+.green {
+  background: #30d158;
+  color: #000;
+}
+
+.group,
+.panel {
+  background: #1c1c1e;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #38383a;
+  padding: 9px 2px;
+  min-height: 42px;
+}
+
+.item:last-child {
+  border: 0;
+}
+
+.item > .truncate {
+  flex: 1;
+  text-align: left;
+}
+
+.item.current {
+  background: #2c2c2e;
+  border-radius: 8px;
+}
+
+small {
+  color: #98989f;
+  font-size: 12px;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav {
+  background: #242426;
+  border-radius: 30px;
+  padding: 4px;
+  margin: 6px 0;
+}
+
+nav button {
+  flex: 1;
+  background: none;
+  font-size: 11px;
+  color: #aaa;
+  padding: 5px 0;
+}
+
+nav button.active {
+  background: #454548;
+  color: #0a84ff;
+  border-radius: 24px;
+}
+
+nav svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  margin: auto auto 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.sets {
+  display: grid;
+  grid-template-columns: 22px 1fr 1fr 38px 28px;
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+}
+
+.sets input {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.sets button {
+  padding: 5px 0;
+}
+
+.sets.head small {
+  white-space: nowrap;
+}
+
+.sets .reps {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sets .hint {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+/* A completed set. */
+.sets.done input {
+  background: rgba(48, 209, 88, 0.16);
+  color: #8be0a4;
+}
+
+.sets.done > small {
+  color: #30d158;
+}
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 1px;
+}
+
+.day {
+  position: relative;
+  background: none;
+  padding: 0;
+  min-height: 32px;
+  height: 32px;
+}
+
+.day span {
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+}
+
+.day.sel span {
+  background: #0a84ff;
+}
+
+.day i {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #0a84ff;
+}
+
+.outside {
+  opacity: 0.3;
+}
+
+.seg {
+  display: flex;
+  background: #1c1c1e;
+  border-radius: 9px;
+  padding: 3px;
+}
+
+.seg button {
+  flex: 1;
+  background: none;
+  padding: 5px;
+  font-size: 13px;
+}
+
+.seg .active {
+  background: #48484a;
+}
+
+.timer {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rest timer: a bar empties during the rest; the panel turns green when it is over. */
+.rest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background 0.3s;
+}
+
+.rest-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rest .row button {
+  padding-inline: 14px;
+}
+
+.rest .bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #2c2c2e;
+  overflow: hidden;
+}
+
+.rest .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #0a84ff;
+  transition: width 0.25s linear;
+}
+
+.rest.idle .timer {
+  color: #636366;
+}
+
+.rest.over {
+  background: rgba(48, 209, 88, 0.18);
+}
+
+.rest.over .timer,
+.rest.over small {
+  color: #30d158;
+}
+
+.rest.over .bar i {
+  background: #30d158;
+}
+
+/* Programme import: one checkbox per programme. */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #2c2c2e;
+}
+
+.check > input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #0a84ff;
+}
+
+.check > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tag {
+  color: #ff9f0a;
+}
+
+dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+h2 {
+  font-size: 23px;
+  margin: 4px 0;
+}
+
+/* The chart fills its panel; render.ts draws it at the measured size. */
+.chart-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-box {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
+
+.chart-box svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+dialog {
+  background: #1c1c1e;
+  color: white;
+  border: 0;
+  border-radius: 16px;
+  width: min(90%, 400px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
+dialog form {
+  display: grid;
+  gap: 10px;
+}
+
+/* Short screens: tighter spacing. */
+@media (max-height: 780px) {
+  main,
+  .col,
+  .rows {
+    gap: 4px;
+  }
+  .item {
+    padding: 5px 2px;
+    min-height: 35px;
+  }
+  .card {
+    min-height: 54px;
+    padding-block: 7px;
+  }
+  .cards {
+    gap: 6px;
+  }
+  .sets input {
+    padding: 7px 0;
+  }
+  .empty {
+    padding: 18px 12px;
+  }
+  .timer {
+    font-size: 28px;
+  }
+  .day {
+    height: 27px;
+    min-height: 27px;
+  }
+  .day span {
+    height: 23px;
+    width: 23px;
+  }
+  button {
+    min-height: 38px;
+    padding: 6px;
+  }
+  .panel {
+    padding: 7px;
+  }
+}
+
+/* Tablets, desktops and phones in landscape: the tab bar becomes a side rail. */
+@media (min-width: 640px) {
+  #app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 16px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  header,
+  main {
+    grid-column: 2;
+    width: 100%;
+    max-width: 1200px;
+    justify-self: center;
+  }
+  header {
+    grid-row: 1;
+  }
+  main {
+    grid-row: 2;
+  }
+  nav {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 84px;
+    margin: 8px 0 0;
+    padding: 6px;
+    border-radius: 20px;
+  }
+  nav button {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 8px 0;
+  }
+  nav button.active {
+    border-radius: 14px;
+  }
+}
+
+/* Roomier calendar when it has a column of its own. */
+@media (min-height: 700px) {
+  main.split .day {
+    height: 44px;
+    min-height: 44px;
+  }
+  main.split .day span {
+    width: 36px;
+    height: 36px;
+  }
+}
