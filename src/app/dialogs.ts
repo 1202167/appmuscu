@@ -1,4 +1,5 @@
 import { render } from './render.js'
+import { offlineStatus } from './offline.js'
 import { showExercise, ui } from './state.js'
 import { D, isBackup, newExercise, replaceData, save } from './store.js'
 import type { Draft, Exercise } from './types.js'
@@ -124,7 +125,7 @@ export function exerciseMenu(x: Draft, e: Exercise): void {
 
 export function openSettings(): void {
   const m = openModal(
-    '<strong>Réglages</strong><button type="button" id="export">Exporter une sauvegarde</button><label>Restaurer une sauvegarde<small> — remplace toutes les données</small><input type="file" id="import" accept=".json,application/json"></label><button>Fermer</button>',
+    `<strong>Réglages</strong><small id="offlineStatus" role="status">${esc(offlineStatus)}</small><button type="button" id="export">Exporter une sauvegarde</button><label>Restaurer une sauvegarde<small> — remplace toutes les données</small><input type="file" id="import" accept=".json,application/json"></label><button>Fermer</button>`,
   )
   $('#export').onclick = () => {
     const u = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' }))

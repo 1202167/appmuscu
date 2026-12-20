@@ -1,5 +1,6 @@
 import { installActions } from './actions.js'
 import { installGestures } from './gestures.js'
+import { prepareOffline } from './offline.js'
 import { render, tick } from './render.js'
 import { $ } from './util.js'
 
@@ -30,4 +31,4 @@ document.addEventListener('focusout', () => {
   setTimeout(relayout)
 })
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {})
+prepareOffline()

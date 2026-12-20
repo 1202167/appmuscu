@@ -2,6 +2,14 @@
 
 Workout tracker PWA (French UI). Works on phones, tablets and desktops; data stays in the browser (`localStorage`).
 
+## Offline use on iPhone
+
+1. While online, open the app **from its Home Screen icon**. Safari and the installed app can have separate storage.
+2. In **Séances → Réglages**, wait for **Séances disponibles hors connexion**. If an older version is open, close it and reopen online to finish the update.
+3. To test, close the app, enable airplane mode with Wi-Fi off, and reopen it. Start a **Séance libre**, log a set, close the app, then resume and save the workout. Check **Historique** after reopening.
+
+Workouts and JSON imports are local. PDF import may require Internet for the OCR libraries. Export a backup in **Réglages** before removing the app or clearing site data.
+
 ## Development
 
 | Folder    | Contents                                                        | In git |
@@ -18,7 +26,7 @@ npm run typecheck
 npm run serve      # serves dist/ at http://localhost:8000
 ```
 
-When you add a file in `src/app`, add its `js/` name to `ASSETS` in `src/sw/sw.ts` so it is available offline from the first visit.
+The build embeds the file list and a content-based cache name in `dist/sw.js`. The app serves the installed version from cache until a complete update is downloaded. During `npm run watch`, enable **Bypass for network** in the browser’s service worker tools to see edits. Run a full build and turn bypass off before testing offline.
 
 ## Deployment
 
